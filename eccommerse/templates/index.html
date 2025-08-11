@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Home{% endblock title %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow-lg border-0">
+        <div class="card-body">
+          <h2 class="text-center text-primary mb-4">Create an Account</h2>
+          <form action="/auth/signup/" method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label for="email" class="form-label">Email address</label>
+              <input type="email" class="form-control" id="email" name="email" required placeholder="Enter your email">
+            </div>
+            <div class="mb-3">
+              <label for="pass1" class="form-label">Password</label>
+              <input type="password" class="form-control" id="pass1" name="pass1" required placeholder="Choose a password">
+            </div>
+            <div class="mb-3">
+              <label for="pass2" class="form-label">Confirm Password</label>
+              <input type="password" class="form-control" id="pass2" name="pass2" required placeholder="Repeat your password">
+            </div>
+            <div class="d-grid mb-3">
+              <button type="submit" class="btn btn-primary">Sign Up</button>
+            </div>
+            <div class="text-center">
+              Already have an account? <a href="/arkauth/login/" class="text-decoration-none">Login</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}
+
+{% block body %}
+<!-- ======= Portfolio Section ======= -->
+<section id="portfolio" class="portfolio py-5 bg-light">
+  <div class="container">
+    <div class="section-title text-center mb-5">
+      <h2>Portfolio</h2>
+      <h3>Check our <span class="text-primary">Portfolio</span></h3>
+      <p>Explore a wide range of creative works from apps to web design.</p>
+    </div>
+
+    <div class="row mb-4">
+      <div class="col-lg-12 d-flex justify-content-center">
+        <ul id="portfolio-flters" class="list-inline">
+          <li class="list-inline-item btn btn-outline-primary filter-active" data-filter="*">All</li>
+          <li class="list-inline-item btn btn-outline-primary" data-filter=".filter-app">App</li>
+          <li class="list-inline-item btn btn-outline-primary" data-filter=".filter-card">Card</li>
+          <li class="list-inline-item btn btn-outline-primary" data-filter=".filter-web">Web</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="row portfolio-container">
+      {% for i in "123456789"|make_list %}
+        {% cycle 'app' 'web' 'card' 'app' 'web' 'app' 'card' 'card' 'web' as type %}
+        <div class="col-lg-4 col-md-6 portfolio-item filter-{{ type }}">
+          <div class="card mb-4 shadow-sm">
+            <img src="{% static 'assets/img/portfolio/portfolio-'|add:i|add:'.jpg' %}" class="card-img-top" alt="Portfolio {{ i }}">
+            <div class="card-body">
+              <h5 class="card-title">{{ type|capfirst }} {{ i }}</h5>
+              <p class="card-text">{{ type|capfirst }} project showcase</p>
+              <div class="d-flex justify-content-between align-items-center">
+                <a href="{% static 'assets/img/portfolio/portfolio-'|add:i|add:'.jpg' %}" class="btn btn-sm btn-outline-primary" title="Preview" target="_blank" rel="noopener">
+                  <i class="bx bx-plus"></i>
+                </a>
+                <a href="portfolio-details.html" class="btn btn-sm btn-outline-secondary" title="Details">
+                  <i class="bx bx-link"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock body %}

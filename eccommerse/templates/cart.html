@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Cart{% endblock title %}
+{% block content %}
+<h1 class="text-center mt-4">Your Shopping Cart</h1>
+{% endblock content %}
+
+{% block body %}
+{% load static %}
+
+<div class="container mt-5">
+  <div class="row">
+    <div class="col-md-8">
+      <h3>Your Cart Items</h3>
+      <ul class="list-group" id="cart-items">
+        <!-- Items will be populated by JavaScript -->
+      </ul>
+      <div class="mt-3">
+        <button onclick="clearCart()" class="btn btn-danger">Clear Cart</button>
+        <a href="{% url 'checkout' %}" class="btn btn-success">Proceed to Checkout</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <h4>Summary</h4>
+      <p>Total Items: <span id="total-items">0</span></p>
+      <p>Total Price: ₹<span id="total-price">0</span></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  if (localStorage.getItem('cart') == null) {
+    var cart = {};
+  } else {
+    cart = JSON.parse(localStorage.getItem('cart'));
+  }
+
+  function renderCart() {
+    let cartList = document.getElementById("cart-items");
+    cartList.innerHTML = '';
+    let total = 0;
+    let totalItems = 0;
+
+    for (let item in cart) {
+      let [qty, name, price] = cart[item];
+      let itemTotal = qty * price;
+      total += itemTotal;
+      totalItems += qty;
+
+      let li = document.createElement("li");
+      li.className = "list-group-item d-flex justify-content-between align-items-center";
+      li.innerHTML = `
+        <div>
+          <strong>${name}</strong><br>
+          Price: ₹${price} x ${qty}
+        </div>
+        <div class="d-flex align-items-center">
+          <button class="btn btn-sm btn-outline-danger me-2" onclick="decreaseQty('${item}')">-</button>
+          <span>${qty}</span>
+          <button class="btn btn-sm btn-outline-success ms-2" onclick="increaseQty('${item}')">+</button>
+        </div>
+      `;
+      cartList.appendChild(li);
+    }
+
+    document.getElementById("total-price").innerText = total;
+    document.getElementById("total-items").innerText = totalItems;
+    localStorage.setItem('cart', JSON.stringify(cart));
+  }
+
+  function clearCart() {
+    localStorage.removeItem('cart');
+    cart = {};
+    renderCart();
+  }
+
+  function increaseQty(id) {
+    cart[id][0]++;
+    renderCart();
+  }
+
+  function decreaseQty(id) {
+    if (cart[id][0] > 1) {
+      cart[id][0]--;
+    } else {
+      delete cart[id];
+    }
+    renderCart();
+  }
+
+  renderCart();
+</script>
+
+{% endblock body %}
